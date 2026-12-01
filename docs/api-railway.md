@@ -4,11 +4,30 @@ A API (`apps/api`) é um serviço Node com PostgreSQL. Ela cuida das contas, da 
 
 ## Subir pela primeira vez
 
-1. Na Railway, crie um projeto a partir do repositório `dodopok/pregar-lecionario-app`. A Railway lê o `railway.json` da raiz e usa `apps/api/Dockerfile`; o contexto do build é a raiz do repositório. A imagem final leva só o bundle da API (`apps/api/dist`, gerado pelo tsup com as dependências embutidas), sem `node_modules`; as migrações rodam ao iniciar o servidor.
+1. Na Railway, crie um projeto a partir do repositório `dodopok/pregar-lecionario-app` e, em Settings do serviço, preencha os [ajustes do serviço](#ajustes-do-serviço). O build usa `apps/api/Dockerfile`, com a raiz do repositório como contexto. A imagem final leva só o bundle da API (`apps/api/dist`, gerado pelo tsup com as dependências embutidas), sem `node_modules`; as migrações rodam ao iniciar o servidor.
 2. Adicione um PostgreSQL ao projeto (New › Database › PostgreSQL).
 3. No serviço da API, em Variables, cadastre as variáveis da tabela abaixo. `DATABASE_URL` pode referenciar o banco: `${{Postgres.DATABASE_URL}}`.
 4. Em Settings › Networking, gere um domínio público ou ligue o seu (por exemplo `api.pregar.app`). Use esse endereço em `PUBLIC_BASE_URL` e no app (variável `PREGAR_API_URL` do release).
 5. Faça o deploy. As migrações rodam sozinhas ao iniciar; o healthcheck é `/health`.
+
+## Ajustes do serviço
+
+Ficam no painel da Railway (Settings do serviço `api`, projeto `pregar`), não em arquivo.
+
+| Ajuste | Valor |
+| --- | --- |
+| Source | `dodopok/pregar-lecionario-app`, branch `main` |
+| Builder | Dockerfile, caminho `apps/api/Dockerfile` |
+| Watch paths | `apps/api/**`, `apps/site/**`, `packages/core/**`, `package-lock.json` |
+| Start command | `node --enable-source-maps apps/api/dist/server.js` |
+| Healthcheck | `/health`, timeout 120 s |
+| Restart policy | On Failure, até 5 tentativas |
+| Réplicas | 1 em `us-west2` |
+| Config file path | vazio |
+
+Até 01/12/2026 esses valores vinham do `railway.json` da raiz. A Railway descontinuou esse arquivo ("Config as Code") e deixa de lê-lo em 01/01/2027. Por isso os valores foram copiados para o painel e o arquivo saiu do repositório. Antes da cópia, o painel tinha o builder Railpack, sem start nem healthcheck; só funcionava porque o arquivo se sobrepunha a ele em cada deploy.
+
+Ao mudar um ajuste no painel, atualize esta tabela. Mudar os watch paths importa quando a API passa a depender de outra pasta do monorepo.
 
 O serviço sobe mesmo sem as chaves de pagamento, de email ou de IA: as rotas que dependem delas respondem 503 com a explicação, e o log avisa o que falta em produção.
 
