@@ -19,7 +19,7 @@ Tempo estimado: um dia de trabalho, sem contar as aprovações de terceiros. A c
 
 Guia: [api-railway.md](api-railway.md).
 
-1. [x] Crie um projeto na Railway a partir do repositório `dodopok/pregar-lecionario-app`. A Railway lê o `railway.json` e usa `apps/api/Dockerfile`.
+1. [x] Crie um projeto na Railway a partir do repositório `dodopok/pregar-lecionario-app`. Os ajustes do serviço (Dockerfile `apps/api/Dockerfile`, start, healthcheck) ficam no painel; a lista está em [api-railway.md](api-railway.md#ajustes-do-serviço).
 2. [x] Adicione um PostgreSQL ao projeto (New › Database › PostgreSQL) e ative os backups dele.
 3. [x] Gere um domínio público ou ligue o seu (o app usa `https://api.pregar.oficio.app` por padrão; se for outro, anote para o passo 9).
 4. [x] Cadastre as variáveis mínimas no serviço da API:
